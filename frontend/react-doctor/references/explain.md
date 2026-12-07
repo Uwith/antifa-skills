@@ -9,6 +9,8 @@ Triggers: "why did this rule fire", "I disagree with this rule", "turn this rule
 
 ## Workflow
 
+For `no-array-index-as-key`, `fixedIndexKeyLists` can describe a caller-owned list whose length and item at each position stay fixed for every mounted instance. Each entry names an exact project-relative `file`, a `componentExport` (use `"default"` for the default export), and a `propPath` array. It applies to direct maps to text-only spans with index-based positioning.
+
 1. Identify the rule key from the diagnostic (e.g. `react-doctor/no-array-index-as-key`).
 2. Explain it before changing anything:
 
@@ -72,6 +74,44 @@ export default {
   ignore: { tags: ["design"] },
 };
 ```
+
+## Fast Refresh exports
+
+Configure known project wrappers and intentional non-component exports without
+turning off `react-doctor/only-export-components`:
+
+```json
+{
+  "onlyExportComponents": {
+    "customHOCs": ["withErrorBoundary", "withScreenBoundary"],
+    "allowExportNames": ["meta"],
+    "allowConstantExport": true,
+    "checkJS": false
+  }
+}
+```
+
+`customHOCs` names component wrappers; `allowExportNames` permits specific named
+exports. `allowConstantExport` permits primitive constant exports, and `checkJS`
+enables checking `.js` files as well as JSX/TSX. Omitted options preserve the
+rule's existing defaults. These settings do not enable a disabled rule.
+
+## Automatic JSX runtime
+
+Use exact paths relative to the scanned project when a mixed-runtime project
+enables `react-doctor/react-in-jsx-scope`:
+
+```json
+{
+  "rules": { "react-doctor/react-in-jsx-scope": "warn" },
+  "automaticJsxRuntimeFiles": ["src/modern/Panel.tsx"]
+}
+```
+
+List files whose selected compiler uses the automatic JSX runtime. Use forward
+slashes in paths. The rule still checks explicit React references in tags such
+as `<React.Fragment>` and uses its regular check in files with their own JSX
+compiler pragma. The setting takes effect when the rule is enabled.
 
 ## Educating the user
 
